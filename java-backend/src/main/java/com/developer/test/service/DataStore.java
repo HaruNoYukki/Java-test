@@ -16,6 +16,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+/**
+ * Service responsible for data persistence and management.
+ * Uses a JSON file as a local database and provides thread-safe operations
+ * using ConcurrentHashMaps.
+ */
+
 @Service
 public class DataStore {
     private final ConcurrentHashMap<Integer, User> users = new ConcurrentHashMap<>();
@@ -24,7 +30,12 @@ public class DataStore {
     private final AtomicInteger nextTaskId = new AtomicInteger(1);
 
     private final ObjectMapper mapper = new ObjectMapper();
-    private final String FILE_PATH = "data.json";
+    
+    private String filePath = "data.json";
+
+    public void setFilePath(String filePath) {
+        this.filePath = filePath;
+    }
 
     public static class DatabaseWrapper {
         public ConcurrentHashMap<Integer, User> users = new ConcurrentHashMap<>();
@@ -32,25 +43,50 @@ public class DataStore {
         public int nextUserId;
         public int nextTaskId;
     }
+    
+    /**
+     * Initializes the data store. Loads data from the JSON file if it exists,
+     * otherwise seeds the database with initial values.
+     */
 
     @PostConstruct
     public void init() {
-        File file = new File(FILE_PATH);
+        File file = new File(filePath);
         if (file.exists()) {
             try {
                 DatabaseWrapper db = mapper.readValue(file, DatabaseWrapper.class);
+                this.users.clear();
+                this.tasks.clear();
                 this.users.putAll(db.users);
                 this.tasks.putAll(db.tasks);
                 this.nextUserId.set(db.nextUserId);
                 this.nextTaskId.set(db.nextTaskId);
-                System.out.println(">>> Base de datos cargada exitosamente desde " + FILE_PATH);
             } catch (IOException e) {
-                System.err.println("Error al cargar data.json: " + e.getMessage());
+                System.err.println("Error " + filePath + ": " + e.getMessage());
             }
         } else {
             seedData();
             saveToDisk();
-            System.out.println(">>> Archivo data.json creado por primera vez.");
+            System.out.println(">>> File" + filePath + " created with seed data.");
+        }
+    }
+
+    /**
+     * Persists the current state of users and tasks to the local JSON file.
+     * @throws IOException if there is an error writing to the disk.
+     */
+
+    private void saveToDisk() {
+        try {
+            DatabaseWrapper db = new DatabaseWrapper();
+            db.users = this.users;
+            db.tasks = this.tasks;
+            db.nextUserId = this.nextUserId.get();
+            db.nextTaskId = this.nextTaskId.get();
+            
+            mapper.writerWithDefaultPrettyPrinter().writeValue(new File(filePath), db);
+        } catch (IOException e) {
+            System.err.println("Error saving in " + filePath + ": " + e.getMessage());
         }
     }
 
@@ -65,20 +101,6 @@ public class DataStore {
 
         nextUserId.set(4);
         nextTaskId.set(4);
-    }
-
-    private void saveToDisk() {
-        try {
-            DatabaseWrapper db = new DatabaseWrapper();
-            db.users = this.users;
-            db.tasks = this.tasks;
-            db.nextUserId = this.nextUserId.get();
-            db.nextTaskId = this.nextTaskId.get();
-            
-            mapper.writerWithDefaultPrettyPrinter().writeValue(new File(FILE_PATH), db);
-        } catch (IOException e) {
-            System.err.println("Error al guardar en data.json: " + e.getMessage());
-        }
     }
 
     public List<User> getUsers() {
@@ -124,6 +146,7 @@ public class DataStore {
         return stats;
     }
 
+
     public User addUser(User newUser) {
         int id = nextUserId.getAndIncrement();
         newUser.setId(id);
@@ -132,6 +155,12 @@ public class DataStore {
         return newUser;
     }
 
+/**
+     * Adds a new task to the system and assigns a unique ID.
+     * @param newTask The task object to be saved.
+     * @return The saved task with its generated ID.
+     */
+
     public Task addTask(Task newTask) {
         int id = nextTaskId.getAndIncrement();
         newTask.setId(id);
@@ -139,6 +168,14 @@ public class DataStore {
         saveToDisk();
         return newTask;
     }
+
+    /**
+     * Updates specific fields of an existing task.
+     * @param taskId The ID of the task to update.
+     * @param updates Object containing the fields to be updated.
+     * @return The updated Task object, or null if the ID was not found.
+     */
+    
     public Task updateTaskPartial(int taskId, Task updates) {
         Task existingTask = tasks.get(taskId);
         

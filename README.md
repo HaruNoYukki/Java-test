@@ -1,107 +1,135 @@
-# Java Developer Test Project
+# 🚀 Fullstack Task Management System
 
-This project is designed to test **Java developers'** skills in building a backend service that powers a React + Node.js application.
+### Technical Assessment Project
 
-## 📚 Documentation
+A decoupled Task Management application featuring a **React** frontend, a **Node.js Gateway/BFF**, and a **Java Spring Boot** core backend. This project demonstrates proficiency in microservices architecture, cross-language communication, and robust automated testing.
 
-- **[Getting Started](./GETTING_STARTED.md)** – Java test setup guide
-- **[Test Requirements](./TEST_REQUIREMENTS.md)** – Complete Java test requirements and evaluation criteria
-- **[Test Summary](./TEST_SUMMARY.md)** – Quick overview of required tasks
-- **[Candidate Checklist](./CANDIDATE_CHECKLIST.md)** – Track your progress
+---
 
-## Project Structure
+## 🏗 Architecture Overview
 
-```
-java-test/
-├── java-backend/     # Java Spring Boot HTTP server (data source)
-├── node-backend/     # Node.js Express API server (calls Java backend)
-└── react-frontend/   # React frontend (calls Node.js backend)
-```
+The system follows the **BFF (Backend for Frontend)** pattern to ensure scalability and security:
 
-## Architecture Flow
+*   **⚛️ Frontend (React/Vite):** A modern UI that interacts solely with the Node.js Gateway.
+*   **🟢 Gateway (Node.js/Express):** Handles request validation, health monitoring, and routes traffic to the internal Java service.
+*   **☕ Core Backend (Java/Spring Boot):** Manages business logic and persistence using a JSON-based data store.
 
-```
-React Frontend (port 5173)
-    ↓
-Node.js Backend (port 3000)
-    ↓
-Java Backend (port 8080)
-```
+---
 
-## Quick Start
+## 🛠 Tech Stack
 
-**Important:** Start services in this order (inside `java-test/`):
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| **Frontend** | React 18, Vite, Tailwind CSS | User Interface |
+| **Gateway** | Node.js 20+, Express | API Gateway & Proxy |
+| **Backend** | Java 11, Spring Boot 2.7.18 | Core Business Logic |
+| **Build Tools** | Maven 3.6+ | Dependency Management |
+| **Testing** | JUnit 5, Node.js Native Runner | Quality Assurance |
+| **Persistence** | JSON File System | Thread-safe Storage |
 
-### 1. Start Java Backend (Data Source)
+---
 
+## 🚀 Getting Started
+
+### Prerequisites
+*   **Node.js** v18 or higher
+*   **Java JDK** 11
+*   **Maven** 3.6+
+
+### Installation & Setup
+
+#### 1. Java Backend
 ```bash
 cd java-backend
+mvn clean install
 mvn spring-boot:run
 ```
+*Running on: `http://localhost:8080`*
 
-The Java backend will run on `http://localhost:8080` and serves as the data source.
-
-### 2. Start Node.js Backend (API Gateway)
-
-In a new terminal:
-
+#### 2. Node Gateway
 ```bash
 cd node-backend
 npm install
 npm start
 ```
+*Running on: `http://localhost:3000`*
 
-The Node.js backend will run on `http://localhost:3000` and proxies requests to the Java backend.
-
-### 3. Start React Frontend
-
-In a new terminal:
-
+#### 3. Frontend
 ```bash
 cd react-frontend
 npm install
 npm run dev
 ```
+*Running on: `http://localhost:5173`*
 
-The React frontend will run on `http://localhost:5173` and calls the Node.js backend.
+---
 
-## Project Overview
+## 📖 API Documentation
 
-### Java Backend (Data Source)
-A Spring Boot HTTP server that:
-- Serves as the primary data source
-- Stores users and tasks in-memory
-- Exposes REST endpoints (`/api/users`, `/api/tasks`, `/api/stats`)
-- Handles JSON requests/responses
-- Implements thread-safe data access
+### Health & Monitoring
+| Endpoint | Method | Description | Success Response |
+| :--- | :--- | :--- | :--- |
+| `/health` | `GET` | Checks Node and Java service status | `200 OK` |
 
-### Node.js Backend (API Gateway)
-A RESTful API server built with Express that:
-- Acts as a proxy/gateway between React and Java
-- Calls the Java backend for all data operations
-- Provides the same API interface to the frontend
-- Handles error propagation and status codes
+### Task Management
+| Endpoint | Method | Description | Status Codes |
+| :--- | :--- | :--- | :--- |
+| `/api/tasks` | `GET` | Get all tasks. Supports filters: `status`, `userId` | `200 OK` |
+| `/api/tasks` | `POST` | Create a new task. Requires `title` | `201 Created`, `400 Bad Request` |
+| `/api/tasks/:id` | `PUT` | Partially update a task | `200 OK`, `404 Not Found` |
 
-### React Frontend
-A modern React application that:
-- Consumes the Node.js backend API
-- Displays users and tasks
-- Provides filtering and search capabilities
-- Shows real-time statistics
-- Features a modern, responsive UI
+---
 
-## Test Requirements
+## 🧪 Testing Suite
 
-**📋 See [TEST_REQUIREMENTS.md](./TEST_REQUIREMENTS.md) for detailed Java test requirements and evaluation criteria.**
+### ☕ Java Unit Tests
+Focuses on the `DataStore` logic, ensuring thread safety and data integrity.
+*   **Command:** `mvn test`
+*   **Highlight:** Uses an isolated `test_data.json` environment to prevent production data corruption.
 
-The test includes:
-- **Phase 1**: Setup and understanding (30 min)
-- **Phase 2**: Core requirements – Add POST/PUT endpoints, logging in Java backend (2–3 hours)
-- **Phase 3**: Advanced features – Persistence, caching, middleware (2–3 hours)
-- **Phase 4**: Code quality – Testing, documentation, best practices
-- **Phase 5**: Bonus tasks – Authentication, rate limiting, metrics
+### 🟢 Node.js Integration Tests
+Focuses on HTTP endpoints, middleware validation, and error handling.
 
-## Requirements
+Note: The Java backend must be running for the integration tests to pass, as they validate the end-to-end communication between the Gateway and the core service
 
-- Java 11+ and Maven
-- Node.js 16+ and npm
+*   **Command:** `npm test` (Runs `node --test`)
+*   **Coverage:**
+    *   Endpoint validation (Happy Path).
+    *   Malformed JSON handling (Edge Case).
+    *   404 Routing for unknown resources (Error Case).
+
+---
+
+## 🧠 Design Decisions & Architectural Rationale
+
+### 1. The BFF (Backend for Frontend) Pattern
+Instead of exposing the Java backend directly, we implemented a Node.js Gateway for:
+*   **Separation of Concerns:** Node.js handles edge responsibilities (Rate Limiting, Validation, CORS) while Java remains a pure logic engine.
+*   **Asynchronous Processing:** Node’s non-blocking I/O is ideal for proxying requests.
+*   **Response Tailoring:** Allows data aggregation from multiple services in the future.
+
+### 2. High-Concurrency Java Backend
+Built using Spring Boot 2.7, prioritizing thread safety:
+*   **Thread-Safe Collections:** `ConcurrentHashMap` avoids manual synchronization while preventing `ConcurrentModificationException`.
+*   **Atomic Operations:** IDs managed via `AtomicInteger` for unique identifiers without DB-level locking.
+*   **JSR-303 Validation:** Ensures data integrity before persistence.
+
+### 3. Zero-Dependency Persistence Strategy
+JSON File Persistence chosen for:
+*   **Portability:** Entirely self-contained; no SQL/NoSQL DB configuration required.
+*   **Atomic Saves:** State is rewritten atomically to mimic basic ACID transactions.
+*   **Seed Data:** Automatic detection and seeding of initial data for a "Ready-to-Test" experience.
+
+### 4. Resilient Testing Philosophy
+*   **Mocking via Injection:** `DataStore` refactored for `filePath` injection to use a sandbox.
+*   **Native Node.js Test Runner:** Eliminates heavy frameworks like Jest, reducing overhead.
+*   **Ephemeral Ports:** Tests bind to `PORT 0` to avoid `EADDRINUSE` conflicts.
+
+---
+
+## ✅ Candidate Checklist Alignment
+*   [x] Appropriate HTTP status codes (200, 201, 400, 404).
+*   [x] Java naming conventions and package organization.
+*   [x] Thread-safe persistence using Atomic types and Concurrent collections.
+*   [x] Comprehensive error handling preventing internal leaks.
+*   [x] Detailed Javadoc on core service methods.

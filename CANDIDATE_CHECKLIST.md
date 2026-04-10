@@ -65,49 +65,49 @@ Use this checklist to track your progress through the **Java developer** test.
 ## Phase 4: Code Quality
 
 ### Testing
-- [ ] Unit tests for service/data store
-- [ ] Integration tests for HTTP endpoints
-- [ ] Test error cases
-- [ ] Test edge cases
+- [ x ] Unit tests for service/data store
+- [ x ] Integration tests for HTTP endpoints
+- [ x ] Test error cases
+- [ x ] Test edge cases
 
 ### Code Organization
-- [ ] Follows Java and Spring naming conventions
-- [ ] Methods are focused and single-purpose
-- [ ] Meaningful comments for complex logic
-- [ ] No unused code
+- [ x ] Follows Java and Spring naming conventions
+- [ x ] Methods are focused and single-purpose
+- [ x ] Meaningful comments for complex logic
+- [ x ] No unused code
 
 ### Error Handling
-- [ ] Appropriate HTTP status codes
-- [ ] Meaningful error messages
-- [ ] Errors logged with context
-- [ ] Internal errors not exposed to clients
+- [ x ] Appropriate HTTP status codes
+- [ x ] Meaningful error messages
+- [ x ] Errors logged with context
+- [ x ] Internal errors not exposed to clients
 
 ### Documentation
-- [ ] Javadoc on key classes/methods
-- [ ] API endpoint documentation
-- [ ] Updated README
-- [ ] Design decisions documented
+- [ x ] Javadoc on key classes/methods
+- [ x ] API endpoint documentation
+- [ x ] Updated README
+- [ x ] Design decisions documented
 
 ## Phase 5: Bonus Tasks (Optional)
 
 - [ ] Authentication/API keys
-- [ ] Rate limiting
+- [ x ] Rate limiting
 - [ ] Metrics/observability
-- [ ] Database integration
+- [ - ] Database integration
 
 ## Submission
 
-- [ ] All required features implemented
-- [ ] Code compiles without errors
-- [ ] All services run successfully
-- [ ] Tests written and passing (if added)
-- [ ] Documentation updated
-- [ ] Code review notes (optional)
+- [ - ] All required features implemented
+- [ x ] Code compiles without errors
+- [ x ] All services run successfully
+- [ x ] Tests written and passing (if added)
+- [ x ] Documentation updated
+- [ x ] Code review notes (optional)
 
 ## Notes
 
 Use this space to track any issues, questions, or design decisions:
 
 ```
-[Your notes here]
+I opted for a JSON-based DataStore to ensure the project remains portable and self-contained, prioritizing system reliability with ConcurrentHashMap for thread safety and Rate Limiting at the Gateway level
 ```

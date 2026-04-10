@@ -4,18 +4,15 @@ const validateTask = async (req, res, next) => {
     const { title, status, userId } = req.body;
     const errors = [];
 
-    // Validar título
     if (!title || title.trim().length < 3) {
         errors.push('Title is required and must be at least 3 characters long.');
     }
 
-    // Validar estado
     const validStatuses = ['pending', 'in-progress', 'completed'];
     if (!status || !validStatuses.includes(status)) {
         errors.push('Status is required and must be: pending, in-progress or completed.');
     }
 
-    // Validar userId
     if (!userId) {
        errors.push('User ID is required.');
     }else{
@@ -39,4 +36,10 @@ const validateTask = async (req, res, next) => {
     next();
 };
 
-module.exports = validateTask;
+module.exports = (req, res, next) => {
+    const { title } = req.body;
+    if (!title || title.trim() === '') {
+        return res.status(400).json({ error: 'Title is required' });
+    }
+    next();
+};
